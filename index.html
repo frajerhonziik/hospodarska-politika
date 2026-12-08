@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hospodářská politika</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;line-height:1.5}
+h1{font-size:1.3rem}
+select,button,textarea{font:inherit;border-radius:8px;border:1px solid #8886;padding:10px;box-sizing:border-box}
+select,textarea{width:100%}
+textarea{min-height:140px}
+button{cursor:pointer;margin:8px 6px 0 0}
+#ans{border-left:4px solid #3b82f6;padding-left:12px;margin-top:12px}
+.s{opacity:.7;font-size:.9rem}
+</style></head><body>
+<h1>Hospodářská politika: otevřené otázky</h1>
+<select id="topic" aria-label="Téma"></select>
+<p class="s" id="stat"></p>
+<div id="card">
+<p class="s" id="tag"></p><h2 id="q"></h2>
+<textarea id="my" placeholder="Napiš odpověď vlastními slovy..."></textarea>
+<button id="show">Ukázat správnou odpověď</button>
+<div id="ans" hidden><b>Správně:</b><ul id="pts"></ul>
+<button data-g="2">Věděl jsem</button><button data-g="1">Napůl</button><button data-g="0">Nevěděl</button></div>
+</div>
+<div id="done" hidden><h2>Hotovo, tohle téma umíš.</h2></div>
+<button id="reset">Začít znovu</button>
+<script>
+const D=[{"t": "Hospodářská politika", "q": "Jaký je vztah ekonomiky a politiky?", "a": ["Ekonomika je vůči politice prvotní (je starší)", "Politika má před ekonomikou prvenství", "Politika vede ekonomiku, určuje, jaká bude"]}, {"t": "Hospodářská politika", "q": "Čím se zabývá teoretická hospodářská politika?", "a": ["Je to věda", "Snaží se najít nejlepší řešení ekonomických problémů"]}, {"t": "Hospodářská politika", "q": "Čím se řídí praktická hospodářská politika?", "a": ["Termínem voleb"]}, {"t": "Hospodářská politika", "q": "Jaké 3 úkoly má hospodářská politika?", "a": ["Stanovit si cíle", "Zvolit vhodné nástroje", "Realizace"]}, {"t": "Magický čtyřúhelník", "q": "Co je magický čtyřúhelník a proč je „magický“? Vyjmenuj cíle.", "a": ["Plynulý ekonomický růst", "Plná zaměstnanost", "Stabilita měny", "Vyrovnaná platební bilance", "Nejde splnit všechny 4 najednou"]}, {"t": "Magický čtyřúhelník", "q": "Co znamená plynulý ekonomický růst?", "a": ["HDP se zvyšuje stejným tempem", "Vyspělé státy alespoň 2 % za rok", "Méně vyspělé 4 %"]}, {"t": "Magický čtyřúhelník", "q": "Kdy je splněna plná zaměstnanost?", "a": ["Míra nezaměstnanosti do 2 %"]}, {"t": "Magický čtyřúhelník", "q": "Co znamená stabilita měny?", "a": ["Mírná inflace, podle zápisků ideálně do 5 %", "ČR se daří držet do 5 %", "Pozor: inflační cíl ČNB je 2 %"]}, {"t": "Nástroje, mzdy, ceny", "q": "Vyjmenuj nástroje hospodářské politiky.", "a": ["Mzdová soustava", "Cenová soustava", "Právo", "Státní plány", "Finanční soustava"]}, {"t": "Nástroje, mzdy, ceny", "q": "Na co má vliv mzdová soustava?", "a": ["Nezaměstnanost", "Mobilita pracovních sil", "Inflace", "HDP", "Mzdy"]}, {"t": "Nástroje, mzdy, ceny", "q": "Které základní složky mzdy stát ovlivňuje a jak?", "a": ["Základní mzda: určuje minimální mzdu", "Náhrada mzdy: z čeho se počítá", "Příplatky: minimální výše a za co jsou", "Doplatek: kolik se doplácí"]}, {"t": "Nástroje, mzdy, ceny", "q": "Co jsou kvalifikační katalogy?", "a": ["Seznamy všech prací", "Požadavky na kvalifikaci a popis práce"]}, {"t": "Nástroje, mzdy, ceny", "q": "Na co má vliv cenová soustava?", "a": ["Inflace", "Nabídka a poptávka", "Životní úroveň", "Konkurenceschopnost"]}, {"t": "Nástroje, mzdy, ceny", "q": "Jaký je rozdíl mezi volnou a regulovanou cenou?", "a": ["Volná: volnost má prodejce", "Regulovaná: stát cenu ovlivňuje"]}, {"t": "Nástroje, mzdy, ceny", "q": "Co jsou úředně stanovené ceny?", "a": ["Pevná cena: stát určí přesnou výši", "Limitovaná cena: stanovená hranice, většinou maximum", "Příklady limitované: tabákové výrobky, MHD, pohonné hmoty"]}, {"t": "Nástroje, mzdy, ceny", "q": "Co je věcná regulace cen?", "a": ["Stát zasahuje přímo do kalkulace ceny", "Příklad: léky, voda", "Při růstu nákladů podnik nemůže zdražit, jak chce"]}, {"t": "Nástroje, mzdy, ceny", "q": "Co je časová regulace cen a cenové moratorium?", "a": ["Zvýšení ceny se musí oznámit dopředu", "Stát může na určitou dobu zakázat zvýšení", "Moratorium: zmrazení ceny na současné úrovni"]}, {"t": "Právo a státní plány", "q": "Které zákony patří mezi nástroje hospodářské politiky?", "a": ["Zákoník práce", "Živnostenský zákon", "Zákon o obchodních korporacích", "Zákon o ČNB"]}, {"t": "Právo a státní plány", "q": "Jaké znáš státní plány? Stručně je popiš.", "a": ["Státní rozpočet: příjmy a výdaje na rok, má formu zákona", "Měnový plán: ČNB, na 12 měsíců", "Územní plány", "Národní plány rozvoje: ministerstvo zveřejňuje záměry"]}, {"t": "Státní rozpočet", "q": "Co je státní rozpočet?", "a": ["Centralizovaný peněžní fond", "Má bilanci a je to zákon", "Slouží k přerozdělování peněz v ekonomice"]}, {"t": "Státní rozpočet", "q": "Kdo státní rozpočet navrhuje a kdo schvaluje?", "a": ["Připravuje ministerstvo financí, předkládá vláda", "Schvaluje jen Poslanecká sněmovna"]}, {"t": "Státní rozpočet", "q": "Co je rozpočtové provizorium?", "a": ["Když není schválen rozpočet", "Použije se starý", "Peníze se uvolňují na nejbližší měsíc", "Platí se jen mandatorní výdaje"]}, {"t": "Státní rozpočet", "q": "Co je státní závěrečný účet?", "a": ["Skutečné příjmy a výdaje za uplynulý rok"]}, {"t": "Státní rozpočet", "q": "Z čeho se skládají příjmy státního rozpočtu?", "a": ["Daně 60 %", "Sociální pojištění 33 %", "Ostatní 5 až 7 %"]}, {"t": "Státní rozpočet", "q": "Jaké jsou výdaje státního rozpočtu?", "a": ["Transferové platby: dávky obyvatelům, např. důchody", "Veřejná spotřeba (40 %): silnice, osvětlení, obrana, policie", "Ostatní: členské příspěvky, např. NATO"]}, {"t": "Státní rozpočet", "q": "Co jsou mandatorní výdaje?", "a": ["Povinné výdaje, stát je musí platit", "65 % všech výdajů"]}, {"t": "Státní rozpočet", "q": "Co vyjadřuje Lafferova křivka?", "a": ["Vztah míry zdanění a příjmů státního rozpočtu", "Míra zdanění = jedna průměrná daň"]}, {"t": "Státní rozpočet", "q": "Kdy je rozpočet vyrovnaný, přebytkový a deficitní?", "a": ["Vyrovnaný: příjmy = výdaje", "Přebytkový: příjmy > výdaje", "Deficitní: příjmy < výdaje, vzniká státní dluh", "ČR má deficitní rozpočet"]}, {"t": "Státní rozpočet", "q": "Z čeho se skládá veřejný dluh?", "a": ["Státní dluh", "Dluh měst a obcí", "Dluhy mimorozpočtových fondů"]}, {"t": "Finanční soustava", "q": "Jaký je rozdíl mezi povinným smluvním a povinným pojištěním?", "a": ["Povinné smluvní: povinné ručení", "Povinné ze zákona: zdravotní"]}, {"t": "Finanční soustava", "q": "Co patří do veřejných rozpočtů?", "a": ["Státní rozpočet", "Rozpočty měst a obcí", "Organizační složky státu", "Příspěvkové organizace"]}, {"t": "Finanční soustava", "q": "Co jsou státní fondy? Uveď příklady.", "a": ["Mimorozpočtové fondy", "Stát jim přiděluje peníze a určuje použití", "Státní fond dopravy, Státní zemědělský fond"]}, {"t": "Finanční soustava", "q": "Co jsou svěřenecké fondy?", "a": ["Organizace, kterým stát svěřil vybírat peníze a hospodařit s nimi", "Zdravotní pojišťovny"]}, {"t": "Měna, kurzy, cla", "q": "Co řeší měnová (monetární) politika a kdo ji nastavuje?", "a": ["Nastavuje ČNB", "Měnová soustava", "Kolik peněz bude v ekonomice", "Kdo je bude vyrábět"]}, {"t": "Měna, kurzy, cla", "q": "Co je devalvace a proč se dělá?", "a": ["Stát znehodnotí měnu", "Podpora vývozu"]}, {"t": "Měna, kurzy, cla", "q": "Co je revalvace?", "a": ["Stát zvýší hodnotu měny", "Souvisí s dovozem (je výhodnější)"]}, {"t": "Měna, kurzy, cla", "q": "Co víš o clech jako nástroji státu?", "a": ["Stát jimi zasahuje do zahraničního obchodu", "Celní sazby jsou společné", "Hodně je využívají USA"]}],$=id=>document.getElementById(id),KEY="hp-known";
+let known=new Set(),queue=[],cur;
+try{known=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...known]))}catch(e){}};
+["Všechno",...new Set(D.map(x=>x.t))].forEach(t=>$("topic").add(new Option(t)));
+const pool=()=>D.filter(x=>$("topic").value==="Všechno"||x.t===$("topic").value);
+function start(){queue=pool().filter(x=>!known.has(x.q)).sort(()=>Math.random()-.5);next()}
+function next(){
+ const p=pool();$("stat").textContent="Umíš "+p.filter(x=>known.has(x.q)).length+" z "+p.length;
+ cur=queue.shift();$("card").hidden=!cur;$("done").hidden=!!cur;if(!cur)return;
+ $("tag").textContent=cur.t;$("q").textContent=cur.q;$("my").value="";$("ans").hidden=true;$("show").hidden=false;
+ $("pts").replaceChildren(...cur.a.map(a=>{const li=document.createElement("li");li.textContent=a;return li}));
+}
+$("show").onclick=()=>{$("ans").hidden=false;$("show").hidden=true};
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{
+ const g=+b.dataset.g;
+ if(g===2){known.add(cur.q);save()}else queue.splice(g===0?Math.min(2,queue.length):queue.length,0,cur);
+ next();
+});
+$("topic").onchange=start;
+$("reset").onclick=()=>{pool().forEach(x=>known.delete(x.q));save();start()};
+start();
+</script></body></html>
